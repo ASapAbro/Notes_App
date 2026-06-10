@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ note.title }}{% endblock %}
+
+{% block body %}
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem">
+            <div>
+                <h1>{{ note.title }}</h1>
+                <p style="color:#888;font-size:.9rem">
+                    Par <strong>{{ note.author.pseudo }}</strong> &bull;
+                    {{ note.createdAt|date('d/m/Y à H:i') }}
+                    &bull;
+                    {% if note.isPublic %}
+                        <span class="badge badge-public">Publique</span>
+                    {% else %}
+                        <span class="badge badge-private">Privée</span>
+                    {% endif %}
+                </p>
+            </div>
+            {% if app.user and app.user == note.author %}
+                <div class="note-actions">
+                    <a href="{{ path('app_note_edit', {id: note.id}) }}" class="btn btn-primary btn-sm">Modifier</a>
+                    <form method="post" action="{{ path('app_note_delete', {id: note.id}) }}" onsubmit="return confirm('Supprimer cette note ?')">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ note.id) }}">
+                        <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+
+        <div style="white-space:pre-wrap;line-height:1.6">{{ note.content }}</div>
+
+        {% if note.linkedNotes is not empty %}
+            <div class="linked-notes">
+                <h2>Notes liées</h2>
+                <ul class="note-list">
+                    {% for linked in note.linkedNotes %}
+                        <li class="note-item" style="padding:.75rem 1rem">
+                            <div>
+                                <h3 style="font-size:1rem">{{ linked.title }}</h3>
+                                <p class="meta">Par {{ linked.author.pseudo }} &bull; {{ linked.createdAt|date('d/m/Y') }}</p>
+                            </div>
+                            <a href="{{ path('app_note_show', {id: linked.id}) }}" class="btn btn-secondary btn-sm">Voir</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    </div>
+
+    <a href="{{ path('app_home') }}" class="btn btn-secondary">&larr; Retour à l'accueil</a>
+{% endblock %}
