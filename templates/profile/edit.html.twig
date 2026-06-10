@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier mon profil{% endblock %}
+
+{% block body %}
+    <div class="card" style="max-width:520px;margin:0 auto">
+        <h1>Modifier mon profil</h1>
+
+        {{ form_start(form) }}
+
+        <div class="form-group">
+            {{ form_label(form.email) }}
+            {{ form_widget(form.email) }}
+            {{ form_errors(form.email) }}
+        </div>
+
+        <div class="form-group">
+            {{ form_label(form.pseudo) }}
+            {{ form_widget(form.pseudo) }}
+            {{ form_errors(form.pseudo) }}
+        </div>
+
+        <hr style="margin:1rem 0;border:none;border-top:1px solid #eee">
+        <p style="color:#888;font-size:.9rem;margin-bottom:.75rem">Laisser vide pour garder le mot de passe actuel.</p>
+
+        <div class="form-group">
+            {{ form_label(form.newPassword.first) }}
+            {{ form_widget(form.newPassword.first) }}
+            {{ form_errors(form.newPassword.first) }}
+        </div>
+
+        <div class="form-group">
+            {{ form_label(form.newPassword.second) }}
+            {{ form_widget(form.newPassword.second) }}
+            {{ form_errors(form.newPassword.second) }}
+        </div>
+
+        <div style="display:flex;gap:.75rem;margin-top:.5rem">
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a href="{{ path('app_profile') }}" class="btn btn-secondary">Annuler</a>
+        </div>
+
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

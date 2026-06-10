@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon profil{% endblock %}
+
+{% block body %}
+    <div class="card" style="margin-bottom:1.5rem">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+                <h1>{{ user.pseudo }}</h1>
+                <p style="color:#888">{{ user.email }}</p>
+            </div>
+            <a href="{{ path('app_profile_edit') }}" class="btn btn-primary">Modifier le profil</a>
+        </div>
+    </div>
+
+    <h2>Mes notes</h2>
+
+    {% if user.notes is empty %}
+        <div class="card">
+            <p>Vous n'avez pas encore écrit de notes.</p>
+            <a href="{{ path('app_note_new') }}" class="btn btn-primary" style="margin-top:.75rem">Créer une note</a>
+        </div>
+    {% else %}
+        <ul class="note-list">
+            {% for note in user.notes %}
+                <li class="note-item">
+                    <div>
+                        <h3><a href="{{ path('app_note_show', {id: note.id}) }}" style="text-decoration:none;color:inherit">{{ note.title }}</a></h3>
+                        <p class="meta">
+                            {{ note.createdAt|date('d/m/Y à H:i') }}
+                            &bull;
+                            {% if note.isPublic %}
+                                <span class="badge badge-public">Publique</span>
+                            {% else %}
+                                <span class="badge badge-private">Privée</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="note-actions">
+                        <a href="{{ path('app_note_show', {id: note.id}) }}" class="btn btn-secondary btn-sm">Voir</a>
+                        <a href="{{ path('app_note_edit', {id: note.id}) }}" class="btn btn-primary btn-sm">Modifier</a>
+                        <form method="post" action="{{ path('app_note_delete', {id: note.id}) }}" onsubmit="return confirm('Supprimer cette note ?')">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ note.id) }}">
+                            <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                        </form>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
