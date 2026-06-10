@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - Notes publiques{% endblock %}
+
+{% block body %}
+    <h1>Notes publiques</h1>
+
+    {% if notes is empty %}
+        <div class="card">
+            <p>Aucune note publique pour le moment.</p>
+            {% if app.user %}
+                <a href="{{ path('app_note_new') }}" class="btn btn-primary" style="margin-top:.75rem">Créer la première note</a>
+            {% endif %}
+        </div>
+    {% else %}
+        <ul class="note-list">
+            {% for note in notes %}
+                <li class="note-item">
+                    <div>
+                        <h3><a href="{{ path('app_note_show', {id: note.id}) }}" style="text-decoration:none;color:inherit">{{ note.title }}</a></h3>
+                        <p class="meta">
+                            Par <strong>{{ note.author.pseudo }}</strong> &bull;
+                            {{ note.createdAt|date('d/m/Y à H:i') }}
+                            &bull; <span class="badge badge-public">Publique</span>
+                        </p>
+                    </div>
+                    <div class="note-actions">
+                        <a href="{{ path('app_note_show', {id: note.id}) }}" class="btn btn-secondary btn-sm">Voir</a>
+                        {% if app.user and app.user == note.author %}
+                            <a href="{{ path('app_note_edit', {id: note.id}) }}" class="btn btn-primary btn-sm">Modifier</a>
+                            <form method="post" action="{{ path('app_note_delete', {id: note.id}) }}" onsubmit="return confirm('Supprimer cette note ?')">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ note.id) }}">
+                                <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}

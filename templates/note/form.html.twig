@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block body %}
+    <div class="card">
+        <h1>{{ title }}</h1>
+
+        {{ form_start(form) }}
+
+        <div class="form-group">
+            {{ form_label(form.title) }}
+            {{ form_widget(form.title) }}
+            {{ form_errors(form.title) }}
+        </div>
+
+        <div class="form-group">
+            {{ form_label(form.content) }}
+            {{ form_widget(form.content) }}
+            {{ form_errors(form.content) }}
+        </div>
+
+        <div class="form-group" style="display:flex;align-items:center;gap:.75rem">
+            {{ form_widget(form.isPublic, {attr: {id: 'note_isPublic', onchange: 'togglePassword(this)'}}) }}
+            {{ form_label(form.isPublic, null, {label_attr: {style: 'margin-bottom:0;font-weight:normal'}}) }}
+        </div>
+
+        <div class="form-group" id="password-group" style="{{ (form.vars.data and not form.vars.data.isPublic) ? '' : 'display:none' }}">
+            {{ form_label(form.notePassword) }}
+            {{ form_widget(form.notePassword) }}
+            {{ form_errors(form.notePassword) }}
+            <small style="color:#666">Format : 2 lettres + 2 chiffres (ex: AB12, TG32)</small>
+        </div>
+
+        <div class="form-group">
+            {{ form_label(form.linkedNotes) }}
+            {{ form_widget(form.linkedNotes) }}
+            {{ form_errors(form.linkedNotes) }}
+            <small style="color:#666">Maintenez Ctrl/Cmd pour sélectionner plusieurs notes</small>
+        </div>
+
+        <div style="display:flex;gap:.75rem;margin-top:.5rem">
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            {% if note is defined %}
+                <a href="{{ path('app_note_show', {id: note.id}) }}" class="btn btn-secondary">Annuler</a>
+            {% else %}
+                <a href="{{ path('app_home') }}" class="btn btn-secondary">Annuler</a>
+            {% endif %}
+        </div>
+
+        {{ form_end(form) }}
+    </div>
+
+    <script>
+        function togglePassword(checkbox) {
+            document.getElementById('password-group').style.display = checkbox.checked ? 'none' : '';
+        }
+        // init on page load
+        var cb = document.getElementById('note_isPublic');
+        if (cb) togglePassword(cb);
+    </script>
+{% endblock %}
